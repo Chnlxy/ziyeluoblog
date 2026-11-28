@@ -56,37 +56,51 @@ export default function TimelineArchive({
           event.preventDefault();
           updateUrl();
         }}
-        className="mb-8 flex gap-3"
+        className="relative mb-8"
       >
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">搜索归档文章</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索标题、简介或标签"
-            className="h-12 w-full rounded-2xl border border-white/15 bg-[#171812]/70 px-5 pr-12 text-sm text-slate-100 shadow-lg backdrop-blur-xl outline-none transition placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-400/45"
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label="清除搜索"
-              onClick={() => {
-                setQuery("");
-                router.replace("/timeline", { scroll: false });
-              }}
-              className="absolute inset-y-0 right-3 my-auto flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/10 hover:text-slate-200"
-            >
-              ✕
-            </button>
-          )}
+        <label htmlFor="archive-search" className="sr-only">
+          搜索归档文章
         </label>
+        <input
+          id="archive-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="搜索标题、简介或标签"
+          className="h-12 w-full rounded-2xl border border-white/15 bg-[#171812]/70 pl-12 pr-12 text-sm text-slate-100 shadow-lg backdrop-blur-xl outline-none transition placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-400/45"
+        />
         <button
           type="submit"
-          className="rounded-2xl border border-indigo-300/25 bg-indigo-400/10 px-5 text-sm font-bold text-indigo-200 transition hover:bg-indigo-400/20"
+          aria-label="提交搜索"
+          className="absolute inset-y-0 left-2 my-auto flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-indigo-400/10 hover:text-indigo-200"
         >
-          搜索
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.5" y1="16.5" x2="21" y2="21" />
+          </svg>
         </button>
+        {query && (
+          <button
+            type="button"
+            aria-label="清除搜索"
+            onClick={() => {
+              setQuery("");
+              router.replace("/timeline", { scroll: false });
+            }}
+            className="absolute inset-y-0 right-3 my-auto flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/10 hover:text-slate-200"
+          >
+            ✕
+          </button>
+        )}
       </form>
 
       <div className="mb-5 flex items-center justify-between text-xs text-slate-500">

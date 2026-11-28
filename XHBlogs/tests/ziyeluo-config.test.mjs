@@ -343,6 +343,14 @@ test("filters the timeline from the archive query", () => {
   assert.match(archive, /get\(["']q["']\)/);
   assert.match(archive, /filterPosts/);
   assert.match(archive, /filteredPosts/);
+  assert.match(archive, /aria-label="提交搜索"/);
+  assert.match(archive, /<svg[\s\S]*circle/);
+  assert.match(
+    archive,
+    /absolute inset-y-0 left-\d/,
+  );
+  assert.match(archive, /h-12 w-full[\s\S]*pl-12/);
+  assert.doesNotMatch(archive, />搜索<\/button>/);
 });
 
 test("keeps desktop navigation and layout on fine-pointer devices", () => {
