@@ -102,5 +102,5 @@ node --test tests/ziyeluo-config.test.mjs
 
 ### Task 4: Deploy
 
-- [ ] Commit, merge to `main`, push and confirm GitHub Pages deployment.
-- [ ] Verify the production homepage with the new player and song.
+- [x] Commit, merge to `main`, push and confirm GitHub Pages deployment.
+- [x] Verify the production homepage with the new player and song.
