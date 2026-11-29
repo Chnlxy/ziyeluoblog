@@ -494,7 +494,9 @@ test("ships a homepage music player framework", () => {
   assert.match(expanded, /aria-label="关闭播放器"/);
   assert.match(expanded, /data-vinyl/);
   assert.match(expanded, /focusableElements/);
+  assert.match(expanded, /getClientRects\(\)\.length/);
   assert.match(expanded, /event\.key !== "Tab"/);
+  assert.match(expanded, /siteConfig\.defaultPostCover/);
   assert.match(player, /expandButtonRef/);
   assert.match(player, /expandButtonRef\.current\?\.focus\(\)/);
   assert.match(player, /歌曲准备中/);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ListMusic,
   Pause,
@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 
 import type { MusicTrack } from "../data/music";
 import type { LyricLine } from "../lib/lyrics";
+import { siteConfig } from "../siteConfig";
 import MusicLyrics from "./MusicLyrics";
 
 function formatTime(value: number) {
@@ -64,6 +65,14 @@ export default function ExpandedMusicPlayer({
 }) {
   const progressMax = Number.isFinite(duration) ? duration : 0;
   const dialogRef = useRef<HTMLElement>(null);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const coverUrl = coverFailed
+    ? siteConfig.defaultPostCover
+    : track.coverUrl;
+
+  useEffect(() => {
+    setCoverFailed(false);
+  }, [track.coverUrl]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -75,7 +84,7 @@ export default function ExpandedMusicPlayer({
         dialog.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
         ),
-      );
+      ).filter((element) => element.getClientRects().length > 0);
       if (focusableElements.length === 0) {
         event.preventDefault();
         return;
@@ -128,8 +137,9 @@ export default function ExpandedMusicPlayer({
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src={track.coverUrl}
+            src={coverUrl}
             alt=""
+            onError={() => setCoverFailed(true)}
             className="h-full w-full scale-125 object-cover opacity-[0.14] blur-3xl saturate-75"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#20211a]/75 via-[#141510]/88 to-[#0d0e0b]" />
@@ -156,8 +166,9 @@ export default function ExpandedMusicPlayer({
                 <div className="absolute inset-[6%] rounded-full border border-white/5 bg-[repeating-radial-gradient(circle_at_center,transparent_0_4px,rgba(255,255,255,0.025)_5px,transparent_6px_9px)]" />
                 <div className="absolute inset-[21%] overflow-hidden rounded-full border-4 border-black/70 shadow-[0_0_0_1px_rgba(255,255,255,0.08),inset_0_0_28px_rgba(0,0,0,0.35)]">
                   <img
-                    src={track.coverUrl}
+                    src={coverUrl}
                     alt={`${track.title} 封面`}
+                    onError={() => setCoverFailed(true)}
                     className={`h-full w-full object-cover ${
                       isPlaying
                         ? "animate-spin [animation-duration:20s]"
@@ -229,8 +240,9 @@ export default function ExpandedMusicPlayer({
           <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <div className="hidden min-w-0 items-center gap-3 sm:flex">
               <img
-                src={track.coverUrl}
+                src={coverUrl}
                 alt=""
+                onError={() => setCoverFailed(true)}
                 className="h-10 w-10 rounded-lg object-cover"
               />
               <div className="min-w-0">
