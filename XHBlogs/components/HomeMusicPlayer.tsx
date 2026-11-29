@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import {
+  Maximize2,
   Music2,
   Pause,
   Play,
@@ -14,6 +16,7 @@ import {
   SkipForward,
   Volume2,
 } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 
 import { musicTracks } from "../data/music";
 import {
@@ -26,6 +29,8 @@ import {
   type MusicSource,
 } from "../lib/music";
 import { siteConfig } from "../siteConfig";
+import ExpandedMusicPlayer from "./ExpandedMusicPlayer";
+import MusicLyrics from "./MusicLyrics";
 
 function formatTime(value: number) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
@@ -41,8 +46,7 @@ function canPlayBrowserAudio(type: string) {
 
 export default function HomeMusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const lyricsScrollRef = useRef<HTMLDivElement>(null);
-  const lyricRefs = useRef<Array<HTMLParagraphElement | null>>([]);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
   const wantsPlayback = useRef(false);
   const [trackIndex, setTrackIndex] = useState(0);
   const [sourceAttemptIndex, setSourceAttemptIndex] = useState(0);
@@ -59,6 +63,14 @@ export default function HomeMusicPlayer() {
     "loading" | "ready" | "empty" | "error"
   >("empty");
   const [audioError, setAudioError] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const closeExpanded = useCallback(() => {
+    setIsExpanded(false);
+    window.requestAnimationFrame(() => {
+      expandButtonRef.current?.focus();
+    });
+  }, []);
 
   const currentTrack = musicTracks[trackIndex];
   const selectedSource =
@@ -152,25 +164,18 @@ export default function HomeMusicPlayer() {
   }, [currentTrack]);
 
   useEffect(() => {
-    if (activeIndex < 0) return;
-    const container = lyricsScrollRef.current;
-    const line = lyricRefs.current[activeIndex];
-    if (!container || !line) return;
-    const containerRect = container.getBoundingClientRect();
-    const lineRect = line.getBoundingClientRect();
-    container.scrollTo({
-      top:
-        container.scrollTop +
-        lineRect.top -
-        containerRect.top -
-        container.clientHeight / 2 +
-        lineRect.height / 2,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-        .matches
-        ? "auto"
-        : "smooth",
-    });
-  }, [activeIndex]);
+    if (!isExpanded) return;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeExpanded();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [closeExpanded, isExpanded]);
 
   const togglePlayback = () => {
     const audio = audioRef.current;
@@ -208,6 +213,11 @@ export default function HomeMusicPlayer() {
     if (audioRef.current) audioRef.current.currentTime = 0;
   };
 
+  const seekTo = (time: number) => {
+    setCurrentTime(time);
+    if (audioRef.current) audioRef.current.currentTime = time;
+  };
+
   if (!currentTrack) {
     return (
       <section
@@ -237,6 +247,7 @@ export default function HomeMusicPlayer() {
   const progressMax = Number.isFinite(duration) ? duration : 0;
 
   return (
+    <>
     <section
       aria-label="音乐播放器"
       className="glass-card relative flex min-h-80 flex-1 flex-col overflow-hidden p-5"
@@ -257,31 +268,54 @@ export default function HomeMusicPlayer() {
       />
 
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.32em] text-indigo-300">
+        <button
+          type="button"
+          aria-label="展开播放器标题"
+          onClick={() => setIsExpanded(true)}
+          className="min-w-0 rounded-xl text-left"
+        >
+          <span className="block text-[10px] font-black uppercase tracking-[0.32em] text-indigo-300">
             Now Playing
-          </p>
-          <h2 className="mt-1 line-clamp-1 text-lg font-black text-white">
+          </span>
+          <span className="mt-1 line-clamp-1 block text-lg font-black text-white">
             {currentTrack.title}
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-400">
+          </span>
+          <span className="mt-0.5 block text-xs text-slate-400">
             {currentTrack.artist}
-          </p>
+          </span>
+        </button>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-slate-500">
+            {trackIndex + 1} / {musicTracks.length}
+          </span>
+          <button
+            ref={expandButtonRef}
+            type="button"
+            aria-label="展开播放器"
+            onClick={() => setIsExpanded(true)}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:bg-white/8 hover:text-white"
+          >
+            <Maximize2 aria-hidden="true" className="h-4 w-4" />
+          </button>
         </div>
-        <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-slate-500">
-          {trackIndex + 1} / {musicTracks.length}
-        </span>
       </div>
 
       <div className="mt-4 grid grid-cols-[76px_1fr] gap-4">
-        <img
-          src={currentTrack.coverUrl}
-          alt=""
-          onError={(event) => {
-            event.currentTarget.src = siteConfig.defaultPostCover;
-          }}
-          className="h-[76px] w-[76px] rounded-2xl object-cover shadow-lg"
-        />
+        <button
+          type="button"
+          aria-label="展开播放器封面"
+          onClick={() => setIsExpanded(true)}
+          className="h-[76px] w-[76px] rounded-2xl"
+        >
+          <img
+            src={currentTrack.coverUrl}
+            alt=""
+            onError={(event) => {
+              event.currentTarget.src = siteConfig.defaultPostCover;
+            }}
+            className="h-[76px] w-[76px] rounded-2xl object-cover shadow-lg"
+          />
+        </button>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -327,9 +361,7 @@ export default function HomeMusicPlayer() {
             value={Math.min(currentTime, progressMax || 1)}
             disabled={!selectedSource || !duration}
             onChange={(event) => {
-              const nextTime = Number(event.target.value);
-              setCurrentTime(nextTime);
-              if (audioRef.current) audioRef.current.currentTime = nextTime;
+              seekTo(Number(event.target.value));
             }}
             className="mt-3 h-1.5 w-full accent-indigo-400"
           />
@@ -340,60 +372,14 @@ export default function HomeMusicPlayer() {
         </div>
       </div>
 
-      <div
-        ref={lyricsScrollRef}
-        data-lyrics-scroll
-        role="region"
-        aria-label="歌词"
-        className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/8 bg-[#171812]/45 px-4 py-3"
-      >
-        {audioError && (
-          <p className="py-6 text-center text-xs text-rose-300">
-            音频加载失败，请检查音源地址。
-          </p>
-        )}
-        {!audioError && !selectedSource && !sourceReady && (
-          <p className="py-6 text-center text-xs text-slate-500">
-            正在检查音源……
-          </p>
-        )}
-        {!audioError && !selectedSource && sourceReady && (
-          <p className="py-6 text-center text-xs text-slate-400">
-            当前浏览器无法播放此歌曲。
-          </p>
-        )}
-        {selectedSource && lyricsStatus === "loading" && (
-          <p className="py-6 text-center text-xs text-slate-500">
-            正在加载歌词……
-          </p>
-        )}
-        {selectedSource &&
-          (lyricsStatus === "empty" ||
-            lyricsStatus === "error") && (
-            <p className="py-6 text-center text-xs text-slate-500">
-              暂无歌词
-            </p>
-          )}
-        {selectedSource && lyricsStatus === "ready" && (
-          <div className="space-y-2 py-8">
-            {lyrics.map((line, index) => (
-              <p
-                key={`${line.time}-${index}`}
-                ref={(element) => {
-                  lyricRefs.current[index] = element;
-                }}
-                className={`text-center text-xs leading-5 transition ${
-                  index === Math.max(activeIndex, 0)
-                    ? "scale-[1.03] font-bold text-amber-200"
-                    : "text-slate-500"
-                }`}
-              >
-                {line.text}
-              </p>
-            ))}
-          </div>
-        )}
-      </div>
+      <MusicLyrics
+        lines={lyrics}
+        activeIndex={activeIndex}
+        status={lyricsStatus}
+        hasSource={Boolean(selectedSource)}
+        sourceReady={sourceReady}
+        audioError={audioError}
+      />
 
       <label className="mt-3 flex items-center gap-2 text-slate-500">
         <Volume2 aria-hidden="true" className="h-4 w-4" />
@@ -410,5 +396,30 @@ export default function HomeMusicPlayer() {
         />
       </label>
     </section>
+    <AnimatePresence>
+      {isExpanded && (
+        <ExpandedMusicPlayer
+          track={currentTrack}
+          lyrics={lyrics}
+          activeIndex={activeIndex}
+          lyricsStatus={lyricsStatus}
+          hasSource={Boolean(selectedSource)}
+          sourceReady={sourceReady}
+          audioError={audioError}
+          isPlaying={isPlaying}
+          currentTime={currentTime}
+          duration={duration}
+          volume={volume}
+          hasMultipleTracks={musicTracks.length > 1}
+          onClose={closeExpanded}
+          onTogglePlayback={togglePlayback}
+          onPrevious={() => switchTrack(-1)}
+          onNext={() => switchTrack(1)}
+          onSeek={seekTo}
+          onVolume={setVolume}
+        />
+      )}
+    </AnimatePresence>
+    </>
   );
 }

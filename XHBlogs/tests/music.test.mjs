@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 
+import { musicTracks } from "../data/music.ts";
 import {
   selectMusicSource,
   supportedMusicSources,
@@ -51,4 +54,33 @@ test("returns every supported source in fallback order", () => {
     ).map((source) => source.src),
     ["/song.flac", "/song.mp3"],
   );
+});
+
+test("publishes an M4A fallback when the browser cannot play FLAC", () => {
+  const track = musicTracks.find(
+    (candidate) => candidate.id === "mist-in-the-fog",
+  );
+
+  assert.ok(track);
+  assert.deepEqual(
+    track.audioSources.map((source) => source.type),
+    ["audio/flac", "audio/mp4"],
+  );
+  assert.equal(
+    selectMusicSource(
+      track.audioSources,
+      supports(["audio/mp4"]),
+    )?.src,
+    "/music/mist-in-the-fog.m4a",
+  );
+
+  for (const source of track.audioSources) {
+    const publicPath = path.join(
+      import.meta.dirname,
+      "..",
+      "public",
+      source.src.replace(/^\//, ""),
+    );
+    assert.ok(fs.existsSync(publicPath), `${source.src} should exist`);
+  }
 });

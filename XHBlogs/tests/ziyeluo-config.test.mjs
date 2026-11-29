@@ -450,17 +450,35 @@ test("ships a homepage music player framework", () => {
     "components",
     "HomeMusicPlayer.tsx",
   );
+  const expandedPath = path.join(
+    root,
+    "components",
+    "ExpandedMusicPlayer.tsx",
+  );
+  const lyricsPath = path.join(
+    root,
+    "components",
+    "MusicLyrics.tsx",
+  );
 
   assert.ok(fs.existsSync(playerPath));
+  assert.ok(fs.existsSync(expandedPath));
+  assert.ok(fs.existsSync(lyricsPath));
   const player = fs.readFileSync(playerPath, "utf8");
+  const expanded = fs.readFileSync(expandedPath, "utf8");
+  const lyrics = fs.readFileSync(lyricsPath, "utf8");
   assert.match(home, /HomeMusicPlayer/);
   assert.doesNotMatch(home, /朋友们的角落/);
+  assert.match(player, /ExpandedMusicPlayer/);
+  assert.match(player, /aria-label="展开播放器"/);
+  assert.match(player, /aria-label="展开播放器封面"/);
+  assert.match(player, /aria-label="展开播放器标题"/);
   assert.match(player, /preload="metadata"/);
   assert.match(player, /supportedMusicSources/);
   assert.match(player, /parseLrc/);
   assert.match(player, /activeLyricIndex/);
-  assert.match(player, /data-lyrics-scroll/);
-  assert.match(player, /scrollTop/);
+  assert.match(lyrics, /data-lyrics-scroll/);
+  assert.match(lyrics, /scrollTop/);
   assert.match(player, /sourceAttemptIndex/);
   assert.match(player, /setTrackIndex\(0\)/);
   assert.match(player, /wantsPlayback/);
@@ -470,8 +488,30 @@ test("ships a homepage music player framework", () => {
     player,
     /aria-label=\{isPlaying\s*\?\s*"暂停"\s*:\s*"播放"\}/,
   );
-  assert.match(player, /role="region"/);
+  assert.match(lyrics, /role="region"/);
+  assert.match(expanded, /role="dialog"/);
+  assert.match(expanded, /aria-modal="true"/);
+  assert.match(expanded, /aria-label="关闭播放器"/);
+  assert.match(expanded, /data-vinyl/);
+  assert.match(expanded, /focusableElements/);
+  assert.match(expanded, /event\.key !== "Tab"/);
+  assert.match(player, /expandButtonRef/);
+  assert.match(player, /expandButtonRef\.current\?\.focus\(\)/);
   assert.match(player, /歌曲准备中/);
+  assert.ok(
+    fs.statSync(path.join(root, "public", "music", "mist-in-the-fog.flac"))
+      .size > 0,
+  );
+  assert.ok(
+    fs.statSync(
+      path.join(root, "public", "lyrics", "mist-in-the-fog.lrc"),
+    ).size > 0,
+  );
+  assert.ok(
+    fs.statSync(
+      path.join(root, "public", "images", "music", "mist-in-the-fog.webp"),
+    ).size > 0,
+  );
 });
 
 test("uses the praying maiden loading label in the splash screen", () => {
