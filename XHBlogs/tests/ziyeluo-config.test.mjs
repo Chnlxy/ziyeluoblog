@@ -440,6 +440,40 @@ test("publishes Bilibili and GitHub on the homepage", () => {
   assert.match(profile, /siteConfig\.social\?\.bilibili/);
 });
 
+test("ships a homepage music player framework", () => {
+  const home = fs.readFileSync(
+    path.join(root, "app", "page.tsx"),
+    "utf8",
+  );
+  const playerPath = path.join(
+    root,
+    "components",
+    "HomeMusicPlayer.tsx",
+  );
+
+  assert.ok(fs.existsSync(playerPath));
+  const player = fs.readFileSync(playerPath, "utf8");
+  assert.match(home, /HomeMusicPlayer/);
+  assert.doesNotMatch(home, /朋友们的角落/);
+  assert.match(player, /preload="metadata"/);
+  assert.match(player, /supportedMusicSources/);
+  assert.match(player, /parseLrc/);
+  assert.match(player, /activeLyricIndex/);
+  assert.match(player, /data-lyrics-scroll/);
+  assert.match(player, /scrollTop/);
+  assert.match(player, /sourceAttemptIndex/);
+  assert.match(player, /setTrackIndex\(0\)/);
+  assert.match(player, /wantsPlayback/);
+  assert.match(player, /setPlayableSources/);
+  assert.match(player, /sourceReady/);
+  assert.match(
+    player,
+    /aria-label=\{isPlaying\s*\?\s*"暂停"\s*:\s*"播放"\}/,
+  );
+  assert.match(player, /role="region"/);
+  assert.match(player, /歌曲准备中/);
+});
+
 test("uses the praying maiden loading label in the splash screen", () => {
   const splash = fs.readFileSync(
     path.join(root, "components", "SplashScreen.tsx"),

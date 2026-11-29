@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import HomeGallery from "../components/HomeGallery";
+import HomeMusicPlayer from "../components/HomeMusicPlayer";
 import HomeMoments from "../components/HomeMoments";
 import LatestPostsCarousel from "../components/LatestPostsCarousel";
 import Navbar from "../components/Navbar";
@@ -75,26 +76,12 @@ export default function Home() {
               <HomeMoments moments={moments.slice(0, 3)} />
             </div>
 
-            <div className="grid gap-3 desktop-wide:col-span-5">
-              <Link
-                href="/friends"
-                className="glass-card group flex min-h-32 items-center justify-between p-6 transition hover:-translate-y-1 hover:border-indigo-300/25"
-              >
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-300">
-                    Friends
-                  </p>
-                  <h2 className="mt-2 text-xl font-black text-white">朋友们的角落</h2>
-                  <p className="mt-1 text-sm text-slate-400">欢迎交换友链</p>
-                </div>
-                <span className="text-3xl text-indigo-300 transition group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
+            <div className="flex flex-col gap-3 desktop-wide:col-span-5">
+              <HomeMusicPlayer />
 
               <Link
                 href="/about"
-                className="glass-card group flex min-h-32 items-center justify-between p-6 transition hover:-translate-y-1 hover:border-indigo-300/25"
+                className="glass-card group flex min-h-24 shrink-0 items-center justify-between p-5 transition hover:-translate-y-1 hover:border-indigo-300/25"
               >
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-300">
