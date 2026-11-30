@@ -1,13 +1,6 @@
 "use client";
 
 import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
   Maximize2,
   Music2,
   Pause,
@@ -16,21 +9,10 @@ import {
   SkipForward,
   Volume2,
 } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
 
-import { musicTracks } from "../data/music";
-import {
-  activeLyricIndex,
-  parseLrc,
-  type LyricLine,
-} from "../lib/lyrics";
-import {
-  supportedMusicSources,
-  type MusicSource,
-} from "../lib/music";
 import { siteConfig } from "../siteConfig";
-import ExpandedMusicPlayer from "./ExpandedMusicPlayer";
 import MusicLyrics from "./MusicLyrics";
+import { useMusicPlayer } from "./MusicPlayerContext";
 
 function formatTime(value: number) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
@@ -39,184 +21,27 @@ function formatTime(value: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-function canPlayBrowserAudio(type: string) {
-  if (typeof document === "undefined") return "";
-  return document.createElement("audio").canPlayType(type);
-}
-
 export default function HomeMusicPlayer() {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const expandButtonRef = useRef<HTMLButtonElement>(null);
-  const wantsPlayback = useRef(false);
-  const [trackIndex, setTrackIndex] = useState(0);
-  const [sourceAttemptIndex, setSourceAttemptIndex] = useState(0);
-  const [playableSources, setPlayableSources] = useState<MusicSource[]>(
-    [],
-  );
-  const [sourceReady, setSourceReady] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.8);
-  const [lyrics, setLyrics] = useState<LyricLine[]>([]);
-  const [lyricsStatus, setLyricsStatus] = useState<
-    "loading" | "ready" | "empty" | "error"
-  >("empty");
-  const [audioError, setAudioError] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const closeExpanded = useCallback(() => {
-    setIsExpanded(false);
-    window.requestAnimationFrame(() => {
-      expandButtonRef.current?.focus();
-    });
-  }, []);
-
-  const currentTrack = musicTracks[trackIndex];
-  const selectedSource =
-    playableSources[
-      Math.min(sourceAttemptIndex, Math.max(0, playableSources.length - 1))
-    ] ?? null;
-  const activeIndex = useMemo(
-    () => activeLyricIndex(lyrics, currentTime),
-    [currentTime, lyrics],
-  );
-
-  useEffect(() => {
-    setSourceReady(false);
-    setSourceAttemptIndex(0);
-    setPlayableSources(
-      currentTrack
-        ? supportedMusicSources(
-            currentTrack.audioSources,
-            canPlayBrowserAudio,
-          )
-        : [],
-    );
-    setSourceReady(true);
-  }, [currentTrack]);
-
-  const handleAudioError = () => {
-    if (sourceAttemptIndex + 1 < playableSources.length) {
-      setAudioError(false);
-      setSourceAttemptIndex((current) => current + 1);
-      return;
-    }
-    wantsPlayback.current = false;
-    setAudioError(true);
-    setIsPlaying(false);
-  };
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.pause();
-    setAudioError(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setIsPlaying(false);
-    if (!selectedSource) {
-      audio.removeAttribute("src");
-      audio.load();
-      return;
-    }
-    audio.src = selectedSource.src;
-    audio.volume = volume;
-    audio.load();
-
-    const playWhenReady = () => {
-      if (!wantsPlayback.current) return;
-      void audio.play().catch(handleAudioError);
-    };
-    audio.addEventListener("canplay", playWhenReady);
-    return () => audio.removeEventListener("canplay", playWhenReady);
-  }, [selectedSource]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
-
-  useEffect(() => {
-    setLyrics([]);
-    setLyricsStatus(currentTrack?.lyricsUrl ? "loading" : "empty");
-    if (!currentTrack?.lyricsUrl) return;
-
-    const controller = new AbortController();
-    fetch(currentTrack.lyricsUrl, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("歌词加载失败");
-        return response.text();
-      })
-      .then((source) => {
-        const parsed = parseLrc(source);
-        setLyrics(parsed);
-        setLyricsStatus(parsed.length > 0 ? "ready" : "empty");
-      })
-      .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-        setLyrics([]);
-        setLyricsStatus("error");
-      });
-
-    return () => controller.abort();
-  }, [currentTrack]);
-
-  useEffect(() => {
-    if (!isExpanded) return;
-    const previousOverflow = document.body.style.overflow;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeExpanded();
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [closeExpanded, isExpanded]);
-
-  const togglePlayback = () => {
-    const audio = audioRef.current;
-    if (!audio || !selectedSource) return;
-    if (audio.paused) {
-      wantsPlayback.current = true;
-      void audio.play().catch(handleAudioError);
-    } else {
-      wantsPlayback.current = false;
-      audio.pause();
-    }
-  };
-
-  const switchTrack = (direction: -1 | 1) => {
-    if (musicTracks.length < 2) return;
-    wantsPlayback.current = false;
-    setTrackIndex((current) => {
-      const next = current + direction;
-      if (next < 0) return musicTracks.length - 1;
-      if (next >= musicTracks.length) return 0;
-      return next;
-    });
-  };
-
-  const handleEnded = () => {
-    if (musicTracks.length > 1 && trackIndex < musicTracks.length - 1) {
-      wantsPlayback.current = true;
-      setTrackIndex((current) => current + 1);
-      return;
-    }
-    wantsPlayback.current = false;
-    setIsPlaying(false);
-    setTrackIndex(0);
-    setCurrentTime(0);
-    if (audioRef.current) audioRef.current.currentTime = 0;
-  };
-
-  const seekTo = (time: number) => {
-    setCurrentTime(time);
-    if (audioRef.current) audioRef.current.currentTime = time;
-  };
+  const {
+    currentTrack,
+    trackIndex,
+    totalTracks,
+    isPlaying,
+    hasSource,
+    sourceReady,
+    audioError,
+    currentTime,
+    duration,
+    volume,
+    lyrics,
+    lyricsStatus,
+    activeIndex,
+    togglePlayback,
+    switchTrack,
+    seekTo,
+    setVolume,
+    openExpanded,
+  } = useMusicPlayer();
 
   if (!currentTrack) {
     return (
@@ -247,31 +72,15 @@ export default function HomeMusicPlayer() {
   const progressMax = Number.isFinite(duration) ? duration : 0;
 
   return (
-    <>
     <section
       aria-label="音乐播放器"
       className="glass-card relative flex min-h-80 flex-1 flex-col overflow-hidden p-5"
     >
-      <audio
-        ref={audioRef}
-        preload="metadata"
-        onTimeUpdate={(event) =>
-          setCurrentTime(event.currentTarget.currentTime)
-        }
-        onLoadedMetadata={(event) =>
-          setDuration(event.currentTarget.duration)
-        }
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnded={handleEnded}
-        onError={handleAudioError}
-      />
-
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
           aria-label="展开播放器标题"
-          onClick={() => setIsExpanded(true)}
+          onClick={(event) => openExpanded(event.currentTarget)}
           className="min-w-0 rounded-xl text-left"
         >
           <span className="block text-[10px] font-black uppercase tracking-[0.32em] text-indigo-300">
@@ -286,13 +95,12 @@ export default function HomeMusicPlayer() {
         </button>
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-slate-500">
-            {trackIndex + 1} / {musicTracks.length}
+            {trackIndex + 1} / {totalTracks}
           </span>
           <button
-            ref={expandButtonRef}
             type="button"
             aria-label="展开播放器"
-            onClick={() => setIsExpanded(true)}
+            onClick={(event) => openExpanded(event.currentTarget)}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:bg-white/8 hover:text-white"
           >
             <Maximize2 aria-hidden="true" className="h-4 w-4" />
@@ -304,7 +112,7 @@ export default function HomeMusicPlayer() {
         <button
           type="button"
           aria-label="展开播放器封面"
-          onClick={() => setIsExpanded(true)}
+          onClick={(event) => openExpanded(event.currentTarget)}
           className="h-[76px] w-[76px] rounded-2xl"
         >
           <img
@@ -323,7 +131,7 @@ export default function HomeMusicPlayer() {
               type="button"
               aria-label={isPlaying ? "暂停" : "播放"}
               onClick={togglePlayback}
-              disabled={!selectedSource}
+              disabled={!hasSource}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-400 text-slate-950 shadow-lg transition hover:bg-indigo-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isPlaying ? (
@@ -336,7 +144,7 @@ export default function HomeMusicPlayer() {
               type="button"
               aria-label="上一首"
               onClick={() => switchTrack(-1)}
-              disabled={musicTracks.length < 2}
+              disabled={totalTracks < 2}
               className="flex h-11 w-11 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/8 hover:text-white disabled:opacity-30"
             >
               <SkipBack aria-hidden="true" className="h-4 w-4" />
@@ -345,7 +153,7 @@ export default function HomeMusicPlayer() {
               type="button"
               aria-label="下一首"
               onClick={() => switchTrack(1)}
-              disabled={musicTracks.length < 2}
+              disabled={totalTracks < 2}
               className="flex h-11 w-11 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/8 hover:text-white disabled:opacity-30"
             >
               <SkipForward aria-hidden="true" className="h-4 w-4" />
@@ -359,7 +167,7 @@ export default function HomeMusicPlayer() {
             max={progressMax || 1}
             step="0.1"
             value={Math.min(currentTime, progressMax || 1)}
-            disabled={!selectedSource || !duration}
+            disabled={!hasSource || !duration}
             onChange={(event) => {
               seekTo(Number(event.target.value));
             }}
@@ -376,7 +184,7 @@ export default function HomeMusicPlayer() {
         lines={lyrics}
         activeIndex={activeIndex}
         status={lyricsStatus}
-        hasSource={Boolean(selectedSource)}
+        hasSource={hasSource}
         sourceReady={sourceReady}
         audioError={audioError}
       />
@@ -396,30 +204,5 @@ export default function HomeMusicPlayer() {
         />
       </label>
     </section>
-    <AnimatePresence>
-      {isExpanded && (
-        <ExpandedMusicPlayer
-          track={currentTrack}
-          lyrics={lyrics}
-          activeIndex={activeIndex}
-          lyricsStatus={lyricsStatus}
-          hasSource={Boolean(selectedSource)}
-          sourceReady={sourceReady}
-          audioError={audioError}
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          volume={volume}
-          hasMultipleTracks={musicTracks.length > 1}
-          onClose={closeExpanded}
-          onTogglePlayback={togglePlayback}
-          onPrevious={() => switchTrack(-1)}
-          onNext={() => switchTrack(1)}
-          onSeek={seekTo}
-          onVolume={setVolume}
-        />
-      )}
-    </AnimatePresence>
-    </>
   );
 }

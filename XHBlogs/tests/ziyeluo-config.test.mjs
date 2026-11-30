@@ -47,8 +47,6 @@ test("mounts the focused site shell without deferred services", () => {
   assert.match(layout, /ResponsiveBackground/);
 
   for (const deferred of [
-    "MusicProvider",
-    "FloatingPlayer",
     "DailyBriefing",
     "CyberCat",
     "BigFishPet",
@@ -460,30 +458,37 @@ test("ships a homepage music player framework", () => {
     "components",
     "MusicLyrics.tsx",
   );
+  const providerPath = path.join(
+    root,
+    "components",
+    "MusicProvider.tsx",
+  );
 
   assert.ok(fs.existsSync(playerPath));
   assert.ok(fs.existsSync(expandedPath));
   assert.ok(fs.existsSync(lyricsPath));
+  assert.ok(fs.existsSync(providerPath));
   const player = fs.readFileSync(playerPath, "utf8");
   const expanded = fs.readFileSync(expandedPath, "utf8");
   const lyrics = fs.readFileSync(lyricsPath, "utf8");
+  const provider = fs.readFileSync(providerPath, "utf8");
   assert.match(home, /HomeMusicPlayer/);
   assert.doesNotMatch(home, /朋友们的角落/);
-  assert.match(player, /ExpandedMusicPlayer/);
+  assert.match(provider, /ExpandedMusicPlayer/);
   assert.match(player, /aria-label="展开播放器"/);
   assert.match(player, /aria-label="展开播放器封面"/);
   assert.match(player, /aria-label="展开播放器标题"/);
-  assert.match(player, /preload="metadata"/);
-  assert.match(player, /supportedMusicSources/);
-  assert.match(player, /parseLrc/);
-  assert.match(player, /activeLyricIndex/);
+  assert.match(provider, /preload="metadata"/);
+  assert.match(provider, /supportedMusicSources/);
+  assert.match(provider, /parseLrc/);
+  assert.match(provider, /activeLyricIndex/);
   assert.match(lyrics, /data-lyrics-scroll/);
   assert.match(lyrics, /scrollTop/);
-  assert.match(player, /sourceAttemptIndex/);
-  assert.match(player, /setTrackIndex\(0\)/);
-  assert.match(player, /wantsPlayback/);
-  assert.match(player, /setPlayableSources/);
-  assert.match(player, /sourceReady/);
+  assert.match(provider, /sourceAttemptIndex/);
+  assert.match(provider, /setTrackIndex\(0\)/);
+  assert.match(provider, /wantsPlayback/);
+  assert.match(provider, /setPlayableSources/);
+  assert.match(provider, /sourceReady/);
   assert.match(
     player,
     /aria-label=\{isPlaying\s*\?\s*"暂停"\s*:\s*"播放"\}/,
@@ -497,8 +502,8 @@ test("ships a homepage music player framework", () => {
   assert.match(expanded, /getClientRects\(\)\.length/);
   assert.match(expanded, /event\.key !== "Tab"/);
   assert.match(expanded, /siteConfig\.defaultPostCover/);
-  assert.match(player, /expandButtonRef/);
-  assert.match(player, /expandButtonRef\.current\?\.focus\(\)/);
+  assert.match(provider, /expandedTriggerRef/);
+  assert.match(provider, /expandedTriggerRef\.current/);
   assert.match(player, /歌曲准备中/);
   assert.ok(
     fs.statSync(path.join(root, "public", "music", "mist-in-the-fog.flac"))
@@ -514,6 +519,37 @@ test("ships a homepage music player framework", () => {
       path.join(root, "public", "images", "music", "mist-in-the-fog.webp"),
     ).size > 0,
   );
+});
+
+test("keeps the audio engine outside route children", () => {
+  const layout = fs.readFileSync(path.join(root, "app", "layout.tsx"), "utf8");
+  const contextPath = path.join(
+    root,
+    "components",
+    "MusicPlayerContext.tsx",
+  );
+  const providerPath = path.join(root, "components", "MusicProvider.tsx");
+
+  assert.ok(fs.existsSync(contextPath));
+  assert.ok(fs.existsSync(providerPath));
+  const context = fs.readFileSync(contextPath, "utf8");
+  const provider = fs.readFileSync(providerPath, "utf8");
+  const player = fs.readFileSync(
+    path.join(root, "components", "HomeMusicPlayer.tsx"),
+    "utf8",
+  );
+
+  assert.match(layout, /import MusicProvider/);
+  assert.match(layout, /<MusicProvider>[\s\S]*\{children\}[\s\S]*<\/MusicProvider>/);
+  assert.match(context, /createContext/);
+  assert.match(context, /useMusicPlayer/);
+  assert.match(provider, /MusicPlayerContext\.Provider/);
+  assert.match(provider, /<audio/);
+  assert.match(provider, /ExpandedMusicPlayer/);
+  assert.match(provider, /stopAndClose/);
+  assert.match(player, /useMusicPlayer/);
+  assert.doesNotMatch(player, /<audio/);
+  assert.doesNotMatch(player, /setTrackIndex/);
 });
 
 test("uses the praying maiden loading label in the splash screen", () => {

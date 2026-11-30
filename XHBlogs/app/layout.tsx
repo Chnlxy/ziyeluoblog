@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import MobileBackButton from "../components/MobileBackButton";
+import MusicProvider from "../components/MusicProvider";
 import ResponsiveBackground from "../components/ResponsiveBackground";
 import SplashScreen from "../components/SplashScreen";
 import { ThemeProvider } from "../components/ThemeProvider";
@@ -29,17 +30,19 @@ export default function RootLayout({
     >
       <body className="relative min-h-screen overflow-x-hidden bg-[#1b1c18] font-serif text-slate-100">
         <ThemeProvider>
-          <ResponsiveBackground />
-          <SplashScreen />
-          <div
-            id="app-mount-root"
-            className="relative z-10 flex min-h-screen flex-col"
-          >
-            {children}
-          </div>
-          <div className="desktop:hidden">
-            <MobileBackButton />
-          </div>
+          <MusicProvider>
+            <ResponsiveBackground />
+            <SplashScreen />
+            <div
+              id="app-mount-root"
+              className="relative z-10 flex min-h-screen flex-col"
+            >
+              {children}
+            </div>
+            <div className="desktop:hidden">
+              <MobileBackButton />
+            </div>
+          </MusicProvider>
         </ThemeProvider>
       </body>
     </html>
