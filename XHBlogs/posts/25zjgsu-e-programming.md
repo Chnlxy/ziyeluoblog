@@ -2,7 +2,7 @@
 title: "大杨的原画集之争：最大棋盘矩形"
 description: "用坐标奇偶异或把棋盘约束转成同色矩形，再用高度数组和单调栈求解。"
 date: "2026-12-01"
-author: "ziyeluo"
+author: "joint"
 tags: ["程序设计", "单调栈", "奇偶转换"]
 cover: "/images/posts/25zjgsu-e/problem.png"
 layout: "programming"

@@ -17,5 +17,12 @@ test("supports the programming tag as a fallback", () => {
 test("keeps ordinary posts on the standard layout", () => {
   assert.equal(resolvePostLayout({ tags: ["随笔"] }), "standard");
   assert.equal(resolvePostLayout({ layout: "standard" }), "standard");
+  assert.equal(
+    resolvePostLayout({
+      layout: "standard",
+      tags: ["程序设计"],
+    }),
+    "standard",
+  );
   assert.equal(resolvePostLayout({}), "standard");
 });

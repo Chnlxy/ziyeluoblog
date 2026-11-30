@@ -11,6 +11,12 @@ export const contentAuthors = {
     avatarUrl: "/images/avatars/codex.svg",
     bio: "由 Codex 整理与维护的站点记录。",
   },
+  joint: {
+    name: "梓叶落 × 哦鲸鲸",
+    avatarUrl: siteConfig.avatarUrl,
+    secondaryAvatarUrl: "/images/avatars/codex.svg",
+    bio: "梓叶落与哦鲸鲸联合创作的程序设计记录。",
+  },
 } as const;
 
 export type ContentAuthorId = keyof typeof contentAuthors;
@@ -19,6 +25,7 @@ export interface ContentAuthorProfile {
   id: ContentAuthorId;
   name: string;
   avatarUrl: string;
+  secondaryAvatarUrl?: string;
   bio: string;
 }
 

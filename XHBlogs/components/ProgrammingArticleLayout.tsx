@@ -113,6 +113,33 @@ export default function ProgrammingArticleLayout({
           </article>
 
           <aside className="flex w-full flex-col gap-6 lg:w-[320px] lg:flex-shrink-0">
+            <section className="rounded-3xl border border-white/40 bg-white/60 p-6 text-center shadow-xl backdrop-blur-xl transition-colors duration-700 dark:border-white/10 dark:bg-slate-800/50">
+              <div className="relative mx-auto mb-4 h-20 w-20">
+                <img
+                  src={post.author.avatarUrl}
+                  alt={`${post.author.name}头像`}
+                  className={`relative z-10 h-20 w-20 rounded-full border border-white/10 bg-white object-cover shadow-md ${
+                    post.author.secondaryAvatarUrl
+                      ? "translate-x-[-14px]"
+                      : "mx-auto"
+                  }`}
+                />
+                {post.author.secondaryAvatarUrl && (
+                  <img
+                    src={post.author.secondaryAvatarUrl}
+                    alt={`${post.author.name}联合作者头像`}
+                    className="absolute bottom-0 right-[-14px] h-14 w-14 rounded-full border-2 border-[#24261f] bg-[#171812] object-cover shadow-lg"
+                  />
+                )}
+              </div>
+              <h2 className="text-xl font-black text-white">
+                {post.author.name}
+              </h2>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-slate-300">
+                {post.author.bio}
+              </p>
+            </section>
+
             <section className="glass-card p-6">
               <p className="text-[10px] font-black uppercase tracking-[0.28em] text-indigo-300">
                 Problem File

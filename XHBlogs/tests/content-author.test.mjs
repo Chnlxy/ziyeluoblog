@@ -34,6 +34,17 @@ test("falls back to Ziyeluo for missing or unknown authors", () => {
   assert.equal(resolveContentAuthor("unknown").name, "梓叶落");
 });
 
+test("supports joint authorship on programming articles", () => {
+  const author = resolveContentAuthor("joint");
+  const article = getPosts().find(
+    (post) => post.slug === "25zjgsu-e-programming",
+  );
+
+  assert.equal(author.name, "梓叶落 × 哦鲸鲸");
+  assert.match(author.bio, /联合/);
+  assert.equal(article?.author.name, "梓叶落 × 哦鲸鲸");
+});
+
 test("content surfaces render the author stored on each item", () => {
   const postPage = fs.readFileSync(
     path.join(root, "app", "posts", "[slug]", "page.tsx"),

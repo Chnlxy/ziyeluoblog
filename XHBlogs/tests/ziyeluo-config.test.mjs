@@ -1231,6 +1231,8 @@ test("offers a dedicated programming article layout", () => {
   assert.match(component, /spaceComplexity/);
   assert.match(component, /difficulty/);
   assert.match(component, /problemUrl/);
+  assert.match(component, /post\.author\.avatarUrl/);
+  assert.match(component, /post\.author\.name/);
   assert.match(component, /ClientTOC/);
   assert.match(component, /ArticleContent/);
   assert.match(articleContent, /article-content/);
