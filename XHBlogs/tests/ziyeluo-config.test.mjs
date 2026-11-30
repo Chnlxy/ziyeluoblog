@@ -1188,6 +1188,9 @@ test("adds a rotating album control outside the homepage", () => {
   assert.match(floating, /usePathname/);
   assert.match(floating, /pathname\s*===\s*["']\/["']/);
   assert.match(floating, /hasStarted/);
+  assert.match(floating, /audioError/);
+  assert.match(floating, /音频播放失败/);
+  assert.match(floating, /role="group"/);
   assert.match(floating, /打开播放器/);
   assert.match(floating, /暂停悬浮播放/);
   assert.match(floating, /继续悬浮播放/);

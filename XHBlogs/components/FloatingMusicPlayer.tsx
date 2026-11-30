@@ -13,6 +13,7 @@ export default function FloatingMusicPlayer() {
     currentTrack,
     isPlaying,
     hasStarted,
+    audioError,
     openExpanded,
     togglePlayback,
     stopAndClose,
@@ -32,6 +33,7 @@ export default function FloatingMusicPlayer() {
 
   return (
     <div
+      role="group"
       aria-label="跨页面音乐控制"
       className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+10rem)] z-[180] h-20 w-20 desktop:bottom-8"
     >
@@ -76,6 +78,16 @@ export default function FloatingMusicPlayer() {
       >
         <X aria-hidden="true" className="h-4 w-4" />
       </button>
+      {audioError && (
+        <span
+          role="status"
+          aria-label="音频播放失败"
+          title="音频播放失败"
+          className="absolute left-0 top-0 flex h-5 w-5 items-center justify-center rounded-full border border-black/40 bg-rose-500 text-[10px] font-black text-white shadow-lg"
+        >
+          !
+        </span>
+      )}
     </div>
   );
 }
