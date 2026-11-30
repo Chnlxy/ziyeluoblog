@@ -14,6 +14,9 @@ import { siteConfig } from '../../../siteConfig';
 import ClientTOC from '../../../components/ClientTOC';
 import BackButton from '../../../components/BackButton';
 import { resolveContentAuthor } from '../../../data/authors';
+import ArticleContent from '../../../components/ArticleContent';
+import ProgrammingArticleLayout from '../../../components/ProgrammingArticleLayout';
+import { resolvePostLayout } from '../../../lib/postLayout';
 
 export async function generateStaticParams() {
   const postsDirectory = path.join(process.cwd(), 'posts');
@@ -96,10 +99,16 @@ async function getPostData(slug: string) {
     contentHtml: processedContent.toString(),
     toc: extractToc(content),
     title: data.title,
+    description: data.description || '',
     date: data.date,
     tags: data.tags && Array.isArray(data.tags) ? data.tags : [],
     cover: data.cover || siteConfig.defaultPostCover,
     author: resolveContentAuthor(data.author),
+    layout: resolvePostLayout(data),
+    difficulty: String(data.difficulty || ''),
+    timeComplexity: String(data.timeComplexity || ''),
+    spaceComplexity: String(data.spaceComplexity || ''),
+    problemUrl: String(data.problemUrl || ''),
   };
 }
 
@@ -120,6 +129,15 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
   const resolvedParams = await params;
   const postData = await getPostData(resolvedParams.slug);
   const recentPosts = getRecentPosts(resolvedParams.slug);
+
+  if (postData.layout === "programming") {
+    return (
+      <ProgrammingArticleLayout
+        post={postData as typeof postData & { layout: "programming" }}
+        recentPosts={recentPosts}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen relative pb-20">

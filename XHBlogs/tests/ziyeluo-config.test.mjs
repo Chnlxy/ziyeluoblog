@@ -1205,3 +1205,34 @@ test("adds a rotating album control outside the homepage", () => {
     /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.music-floating-cover\s*\{[\s\S]*animation:\s*none/,
   );
 });
+
+test("offers a dedicated programming article layout", () => {
+  const page = fs.readFileSync(
+    path.join(root, "app", "posts", "[slug]", "page.tsx"),
+    "utf8",
+  );
+  const componentPath = path.join(
+    root,
+    "components",
+    "ProgrammingArticleLayout.tsx",
+  );
+
+  assert.ok(fs.existsSync(componentPath));
+  const component = fs.readFileSync(componentPath, "utf8");
+  const articleContent = fs.readFileSync(
+    path.join(root, "components", "ArticleContent.tsx"),
+    "utf8",
+  );
+  assert.match(page, /resolvePostLayout/);
+  assert.match(page, /ProgrammingArticleLayout/);
+  assert.match(page, /layout === "programming"/);
+  assert.match(component, /timeComplexity/);
+  assert.match(component, /spaceComplexity/);
+  assert.match(component, /difficulty/);
+  assert.match(component, /problemUrl/);
+  assert.match(component, /ClientTOC/);
+  assert.match(component, /ArticleContent/);
+  assert.match(articleContent, /article-content/);
+  assert.match(component, /w-\[320px\]/);
+  assert.match(component, /max-w-6xl/);
+});
