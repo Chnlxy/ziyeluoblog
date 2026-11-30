@@ -1,0 +1,15 @@
+export type PostLayout = "standard" | "programming";
+
+export function resolvePostLayout(frontmatter: {
+  layout?: unknown;
+  tags?: unknown;
+}): PostLayout {
+  if (frontmatter.layout === "programming") return "programming";
+  if (
+    Array.isArray(frontmatter.tags) &&
+    frontmatter.tags.map(String).includes("程序设计")
+  ) {
+    return "programming";
+  }
+  return "standard";
+}
