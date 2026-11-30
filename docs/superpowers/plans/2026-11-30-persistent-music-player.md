@@ -57,7 +57,7 @@
 - Produces state: `currentTrack`, `trackIndex`, `totalTracks`, `isPlaying`, `hasSource`, `sourceReady`, `audioError`, `currentTime`, `duration`, `volume`, `lyrics`, `lyricsStatus`, `activeIndex`, `isExpanded`, `hasStarted`
 - Consumes: existing `musicTracks`, source fallback helpers, LRC parsing helpers and `ExpandedMusicPlayer`
 
-- [ ] **Step 1: Write the failing provider/consumer test**
+- [x] **Step 1: Write the failing provider/consumer test**
 
 Add this test after the existing homepage player test in
 `XHBlogs/tests/ziyeluo-config.test.mjs`:
@@ -99,7 +99,7 @@ Update `mounts the focused site shell without deferred services` by removing
 `"MusicProvider"` and `"FloatingPlayer"` from its deferred list. The provider
 is now an intentional global service.
 
-- [ ] **Step 2: Run the focused test and verify failure**
+- [x] **Step 2: Run the focused test and verify failure**
 
 Run:
 
@@ -110,7 +110,7 @@ node --test tests/ziyeluo-config.test.mjs
 Expected: FAIL because `MusicProvider.tsx` does not exist and layout does not
 import it.
 
-- [ ] **Step 3: Define the provider context contract**
+- [x] **Step 3: Define the provider context contract**
 
 Create `XHBlogs/components/MusicPlayerContext.tsx` with this exported
 contract:
@@ -162,7 +162,7 @@ export function useMusicPlayer() {
 }
 ```
 
-- [ ] **Step 4: Move the current playback implementation into the provider**
+- [x] **Step 4: Move the current playback implementation into the provider**
 
 Create `MusicProvider.tsx`, import the typed context from
 `./MusicPlayerContext`, and implement the provider there:
@@ -300,7 +300,7 @@ return (
 );
 ```
 
-- [ ] **Step 5: Refactor HomeMusicPlayer to consume provider state**
+- [x] **Step 5: Refactor HomeMusicPlayer to consume provider state**
 
 Delete local playback state, audio effects, lyrics effects and the local
 expanded-player state from `HomeMusicPlayer`. Start the component with:
@@ -340,7 +340,7 @@ Replace `musicTracks.length` with `totalTracks`, `selectedSource` checks with
 `hasSource`, and remove the local `<AnimatePresence>` / `<ExpandedMusicPlayer>`
 block. Keep the compact homepage card and all visible controls.
 
-- [ ] **Step 6: Mount the provider in the root layout**
+- [x] **Step 6: Mount the provider in the root layout**
 
 Wrap the existing site shell in `app/layout.tsx`:
 
@@ -362,7 +362,7 @@ Wrap the existing site shell in `app/layout.tsx`:
 </ThemeProvider>
 ```
 
-- [ ] **Step 7: Run focused and full checks**
+- [x] **Step 7: Run focused and full checks**
 
 Run:
 
@@ -373,7 +373,7 @@ $env:CI='true'; pnpm exec tsc --noEmit
 
 Expected: all focused tests pass and TypeScript reports no errors.
 
-- [ ] **Step 8: Verify audio persistence without the floating UI**
+- [x] **Step 8: Verify audio persistence without the floating UI**
 
 With the dev server running at `http://localhost:3010`:
 
@@ -384,7 +384,7 @@ node --input-type=module -e "import { chromium } from 'playwright-core'; const b
 Expected: `count` is `1`, `paused` is `false`, and `currentTime` continues
 increasing after navigation.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```powershell
 git add XHBlogs/app/layout.tsx XHBlogs/components/MusicPlayerContext.tsx XHBlogs/components/MusicProvider.tsx XHBlogs/components/HomeMusicPlayer.tsx XHBlogs/tests/ziyeluo-config.test.mjs
@@ -409,7 +409,7 @@ git commit -m "feat: persist music playback across routes"
 - Produces: stop button named `停止播放并关闭悬浮球`
 - Produces CSS class: `music-floating-cover`
 
-- [ ] **Step 1: Write the failing floating-control test**
+- [x] **Step 1: Write the failing floating-control test**
 
 Add:
 
@@ -450,7 +450,7 @@ test("adds a rotating album control outside the homepage", () => {
 });
 ```
 
-- [ ] **Step 2: Run the focused test and verify failure**
+- [x] **Step 2: Run the focused test and verify failure**
 
 Run:
 
@@ -460,7 +460,7 @@ node --test tests/ziyeluo-config.test.mjs
 
 Expected: FAIL because `FloatingMusicPlayer.tsx` does not exist.
 
-- [ ] **Step 3: Implement the floating control**
+- [x] **Step 3: Implement the floating control**
 
 Create `XHBlogs/components/FloatingMusicPlayer.tsx`:
 
@@ -552,7 +552,7 @@ export default function FloatingMusicPlayer() {
 }
 ```
 
-- [ ] **Step 4: Render the floating control from the provider**
+- [x] **Step 4: Render the floating control from the provider**
 
 Import and render it after the global expanded player:
 
@@ -566,7 +566,7 @@ import FloatingMusicPlayer from "./FloatingMusicPlayer";
 This keeps the component inside the context provider and lets it survive all
 route children.
 
-- [ ] **Step 5: Add rotation CSS and reduced-motion handling**
+- [x] **Step 5: Add rotation CSS and reduced-motion handling**
 
 Add to `XHBlogs/app/globals.css`:
 
@@ -589,7 +589,7 @@ Add to `XHBlogs/app/globals.css`:
 }
 ```
 
-- [ ] **Step 6: Run focused and full checks**
+- [x] **Step 6: Run focused and full checks**
 
 Run:
 
@@ -601,7 +601,7 @@ $env:CI='true'; pnpm exec tsc --noEmit
 
 Expected: all 139+ tests pass and TypeScript reports no errors.
 
-- [ ] **Step 7: Verify floating behavior on desktop**
+- [x] **Step 7: Verify floating behavior on desktop**
 
 Run the dev server and then:
 
@@ -613,7 +613,7 @@ Expected: exactly one audio element, music continues, pause/resume works,
 the dialog opens, stop resets time to zero and the floating control count is
 zero.
 
-- [ ] **Step 8: Verify mobile navigation and collision avoidance**
+- [x] **Step 8: Verify mobile navigation and collision avoidance**
 
 Use the mobile navigation overlay so this is a client-side route transition:
 
@@ -623,7 +623,7 @@ node --input-type=module -e "import { chromium } from 'playwright-core'; const b
 
 Expected: `overlaps` is `false` and audio remains unpaused.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```powershell
 git add XHBlogs/components/FloatingMusicPlayer.tsx XHBlogs/components/MusicProvider.tsx XHBlogs/app/globals.css XHBlogs/tests/ziyeluo-config.test.mjs
@@ -647,7 +647,7 @@ git commit -m "feat: add floating album player"
 - Consumes all Task 1 and Task 2 deliverables.
 - Produces a production build and verified GitHub Pages deployment.
 
-- [ ] **Step 1: Run the full verification suite**
+- [x] **Step 1: Run the full verification suite**
 
 ```powershell
 $env:CI='true'; pnpm test
@@ -658,7 +658,7 @@ $env:CI='true'; pnpm build
 Expected: all tests pass, TypeScript exits `0`, and Next.js generates all
 static routes successfully.
 
-- [ ] **Step 2: Verify the stop-and-remove edge case**
+- [x] **Step 2: Verify the stop-and-remove edge case**
 
 After stopping from the floating control, navigate to another page and verify:
 
@@ -668,7 +668,7 @@ node --input-type=module -e "import { chromium } from 'playwright-core'; const b
 
 Expected: floating count is `0`, audio is paused and current time is `0`.
 
-- [ ] **Step 3: Request independent code review**
+- [x] **Step 3: Request independent code review**
 
 Use the Superpowers code-review template with:
 
@@ -678,7 +678,7 @@ Use the Superpowers code-review template with:
 
 Fix every Critical and Important issue before deployment.
 
-- [ ] **Step 4: Re-run verification after review fixes**
+- [x] **Step 4: Re-run verification after review fixes**
 
 ```powershell
 $env:CI='true'; pnpm test
@@ -688,7 +688,7 @@ $env:CI='true'; pnpm build
 
 Expected: all commands succeed on the exact tree being deployed.
 
-- [ ] **Step 5: Deploy**
+- [x] **Step 5: Deploy**
 
 Merge the feature branch into `main`, run the merged-tree verification, then:
 
@@ -701,7 +701,7 @@ git push origin main
 Wait for the GitHub Pages workflow for the final `main` SHA to complete with
 `conclusion: success`.
 
-- [ ] **Step 6: Verify production**
+- [x] **Step 6: Verify production**
 
 Open `https://wakaba.cc/`, start playback, navigate to the archive, and confirm:
 
@@ -715,9 +715,22 @@ Open `https://wakaba.cc/`, start playback, navigate to the archive, and confirm:
 
 Save desktop and mobile production screenshots.
 
-- [ ] **Step 7: Commit any final verification documentation**
+- [x] **Step 7: Commit any final verification documentation**
 
 ```powershell
 git add docs/superpowers/plans/2026-11-30-persistent-music-player.md
 git commit -m "docs: mark persistent player rollout complete"
 ```
+
+## Verification Results
+
+- `pnpm test`: 140/140 passing.
+- `pnpm exec tsc --noEmit`: exit 0.
+- `pnpm build`: compiled successfully and generated all 20 static pages.
+- `pnpm test:player`: client-side navigation, one persistent audio element,
+  pause/resume, expanded-player reopen, hidden floating control under the
+  expanded player, stop-and-reset, and M4A fallback all passed.
+- GitHub Pages workflow for commit `0ff25ff`: build and deploy succeeded.
+- Production `https://wakaba.cc/`: desktop and mobile playback continued
+  after navigating to the archive, floating controls worked, and M4A
+  fallback played with no browser console errors.
