@@ -6,7 +6,7 @@ import { ReactNode } from "react";
 export default function PageTransition({
   children,
   className = "",
-  offsetY = 20,
+  offsetY = 0,
 }: {
   children: ReactNode;
   className?: string;
@@ -14,7 +14,7 @@ export default function PageTransition({
 }) {
   return (
     <motion.div
-      // 刚加载页面时：按页面需要轻微下移，完全透明
+      // 默认只淡入，避免路由切换时页面先上下跳动
       initial={{ y: offsetY, opacity: 0 }}
       // 加载完毕后：回到原位，完全不透明
       animate={{ y: 0, opacity: 1 }}

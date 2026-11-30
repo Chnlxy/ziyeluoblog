@@ -1102,6 +1102,7 @@ test("keeps footprints content vertically fixed during entry", () => {
   );
 
   assert.match(transition, /offsetY\?:\s*number/);
+  assert.match(transition, /offsetY\s*=\s*0/);
   assert.match(transition, /initial=\{\{\s*y:\s*offsetY/);
   assert.match(footprints, /<PageTransition[^>]*offsetY=\{0\}/);
   assert.equal(
