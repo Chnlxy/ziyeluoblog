@@ -21,6 +21,7 @@ import {
   type MusicSource,
 } from "../lib/music";
 import ExpandedMusicPlayer from "./ExpandedMusicPlayer";
+import FloatingMusicPlayer from "./FloatingMusicPlayer";
 import {
   MusicPlayerContext,
   type LyricsStatus,
@@ -299,6 +300,7 @@ export default function MusicProvider({
           />
         )}
       </AnimatePresence>
+      <FloatingMusicPlayer />
     </MusicPlayerContext.Provider>
   );
 }

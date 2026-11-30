@@ -524,3 +524,20 @@
     visibility: hidden;
   }
 }
+
+.music-floating-cover {
+  animation: music-floating-cover-spin 16s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes music-floating-cover-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-floating-cover {
+    animation: none;
+  }
+}

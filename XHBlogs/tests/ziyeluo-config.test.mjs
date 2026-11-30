@@ -1167,3 +1167,38 @@ test("animates footprint layout transitions smoothly", () => {
     /\.footprints-layout--panel-open\s+\.footprints-globe-content\s*\{[\s\S]*clip-path:\s*inset\(0\s+102\.5px\s+0\s+102\.5px\s+round\s+2rem\);/,
   );
 });
+
+test("adds a rotating album control outside the homepage", () => {
+  const floatingPath = path.join(
+    root,
+    "components",
+    "FloatingMusicPlayer.tsx",
+  );
+  const provider = fs.readFileSync(
+    path.join(root, "components", "MusicProvider.tsx"),
+    "utf8",
+  );
+  const styles = fs.readFileSync(
+    path.join(root, "app", "globals.css"),
+    "utf8",
+  );
+
+  assert.ok(fs.existsSync(floatingPath));
+  const floating = fs.readFileSync(floatingPath, "utf8");
+  assert.match(floating, /usePathname/);
+  assert.match(floating, /pathname\s*===\s*["']\/["']/);
+  assert.match(floating, /hasStarted/);
+  assert.match(floating, /打开播放器/);
+  assert.match(floating, /暂停悬浮播放/);
+  assert.match(floating, /继续悬浮播放/);
+  assert.match(floating, /停止播放并关闭悬浮球/);
+  assert.match(floating, /stopAndClose/);
+  assert.match(floating, /music-floating-cover/);
+  assert.match(provider, /FloatingMusicPlayer/);
+  assert.match(styles, /\.music-floating-cover\s*\{/);
+  assert.match(styles, /@keyframes music-floating-cover-spin/);
+  assert.match(
+    styles,
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.music-floating-cover\s*\{[\s\S]*animation:\s*none/,
+  );
+});
