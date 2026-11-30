@@ -49,7 +49,7 @@
 - Rule: absent explicit layout but a `"程序设计"` tag is present returns `"programming"`.
 - Rule: all other values return `"standard"`.
 
-- [ ] **Step 1: Write the failing layout test**
+- [x] **Step 1: Write the failing layout test**
 
 ```js
 import assert from "node:assert/strict";
@@ -75,7 +75,7 @@ test("keeps ordinary posts on the standard layout", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and verify failure**
+- [x] **Step 2: Run the test and verify failure**
 
 ```powershell
 node --test tests/post-layout.test.mjs
@@ -83,7 +83,7 @@ node --test tests/post-layout.test.mjs
 
 Expected failure: module `lib/postLayout.ts` does not exist.
 
-- [ ] **Step 3: Implement the resolver**
+- [x] **Step 3: Implement the resolver**
 
 ```ts
 export type PostLayout = "standard" | "programming";
@@ -103,7 +103,7 @@ export function resolvePostLayout(frontmatter: {
 }
 ```
 
-- [ ] **Step 4: Verify GREEN**
+- [x] **Step 4: Verify GREEN**
 
 ```powershell
 node --test tests/post-layout.test.mjs
@@ -111,7 +111,7 @@ node --test tests/post-layout.test.mjs
 
 Expected: 3 tests passing.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```powershell
 git add XHBlogs/lib/postLayout.ts XHBlogs/tests/post-layout.test.mjs
@@ -132,7 +132,7 @@ git commit -m "feat: resolve programming article layouts"
 - Consumes: `PostSummary`, `ContentAuthorProfile`, rendered HTML and TOC items.
 - Produces: `ProgrammingArticleLayout` with compact technical header, metadata cards, article body and sidebar.
 
-- [ ] **Step 1: Write the failing source contract test**
+- [x] **Step 1: Write the failing source contract test**
 
 Append to `tests/ziyeluo-config.test.mjs`:
 
@@ -162,7 +162,7 @@ test("offers a dedicated programming article layout", () => {
 });
 ```
 
-- [ ] **Step 2: Run the focused test and verify failure**
+- [x] **Step 2: Run the focused test and verify failure**
 
 ```powershell
 node --test tests/ziyeluo-config.test.mjs
@@ -170,7 +170,7 @@ node --test tests/ziyeluo-config.test.mjs
 
 Expected: FAIL because `ProgrammingArticleLayout.tsx` does not exist.
 
-- [ ] **Step 3: Extend post metadata parsing**
+- [x] **Step 3: Extend post metadata parsing**
 
 In `app/posts/[slug]/page.tsx`, import `resolvePostLayout`, read these optional
 frontmatter values, and return them from `getPostData`:
@@ -183,7 +183,7 @@ spaceComplexity: String(data.spaceComplexity || ""),
 problemUrl: String(data.problemUrl || ""),
 ```
 
-- [ ] **Step 4: Create the dedicated layout**
+- [x] **Step 4: Create the dedicated layout**
 
 Create a server component that:
 
@@ -202,7 +202,7 @@ The article header must use existing palette classes such as
 `text-indigo-300`, `border-white/10`, `bg-[#23241d]/55` and
 `backdrop-blur-xl`.
 
-- [ ] **Step 5: Select the layout in the route**
+- [x] **Step 5: Select the layout in the route**
 
 ```tsx
 if (postData.layout === "programming") {
@@ -217,7 +217,7 @@ if (postData.layout === "programming") {
 
 Keep the existing standard article markup as the fallback.
 
-- [ ] **Step 6: Verify focused tests and TypeScript**
+- [x] **Step 6: Verify focused tests and TypeScript**
 
 ```powershell
 node --test tests/post-layout.test.mjs tests/ziyeluo-config.test.mjs
@@ -226,7 +226,7 @@ $env:CI='true'; pnpm exec tsc --noEmit
 
 Expected: all focused tests pass and TypeScript is clean.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```powershell
 git add XHBlogs/components/ProgrammingArticleLayout.tsx XHBlogs/app/posts/[slug]/page.tsx XHBlogs/tests/ziyeluo-config.test.mjs
@@ -247,7 +247,7 @@ git commit -m "feat: add programming article layout"
 - Consumes the new layout from Task 2.
 - Produces a real `/posts/25zjgsu-e-programming/` page for browser verification.
 
-- [ ] **Step 1: Add the example Markdown post**
+- [x] **Step 1: Add the example Markdown post**
 
 Use frontmatter:
 
@@ -256,7 +256,7 @@ Use frontmatter:
 title: "大杨的原画集之争：最大棋盘矩形"
 description: "用坐标奇偶异或把棋盘约束转成同色矩形，再用高度数组和单调栈求解。"
 date: "2026-12-01"
-author: "ziyeluo"
+author: "joint"
 tags: ["程序设计", "单调栈", "奇偶转换"]
 cover: "/images/posts/25zjgsu-e/problem.png"
 layout: "programming"
@@ -272,7 +272,10 @@ Copy the refined article body from
 title because the page already renders the title. Change image paths to
 `/images/posts/25zjgsu-e/...`.
 
-- [ ] **Step 2: Copy local article assets**
+Use the `joint` author profile so the article is attributed to
+`梓叶落 × 哦鲸鲸` with the existing author-card presentation.
+
+- [x] **Step 2: Copy local article assets**
 
 ```powershell
 New-Item -ItemType Directory -Force XHBlogs/public/images/posts/25zjgsu-e | Out-Null
@@ -280,7 +283,7 @@ Copy-Item 'D:\cc\zixue\ti\assets\25zjgsu-E\problem.png' 'XHBlogs/public/images/p
 Copy-Item 'D:\cc\zixue\ti\assets\25zjgsu-E\largest-rectangle.gif' 'XHBlogs/public/images/posts/25zjgsu-e/largest-rectangle.gif' -Force
 ```
 
-- [ ] **Step 3: Add asset and layout contract tests**
+- [x] **Step 3: Add asset and layout contract tests**
 
 ```js
 test("ships the programming article example with local assets", () => {
@@ -322,7 +325,7 @@ test("ships the programming article example with local assets", () => {
 });
 ```
 
-- [ ] **Step 4: Run full verification**
+- [x] **Step 4: Run full verification**
 
 ```powershell
 $env:CI='true'; pnpm test
@@ -333,7 +336,7 @@ $env:CI='true'; pnpm build
 Expected: all tests pass, TypeScript is clean, and static generation includes
 `/posts/25zjgsu-e-programming`.
 
-- [ ] **Step 5: Verify the real page in browsers**
+- [x] **Step 5: Verify the real page in browsers**
 
 Start the dev server and verify:
 
@@ -347,7 +350,7 @@ Start the dev server and verify:
 
 Save desktop and mobile screenshots under the system temp directory.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```powershell
 git add XHBlogs/posts/25zjgsu-e-programming.md XHBlogs/public/images/posts/25zjgsu-e XHBlogs/tests/ziyeluo-config.test.mjs
@@ -360,6 +363,8 @@ git commit -m "content: add programming article example"
 
 - [ ] Standard posts still use their previous layout.
 - [ ] Programming layout detection has explicit and tag-fallback tests.
+- [ ] Explicit `layout: "standard"` overrides the programming tag fallback.
+- [ ] Joint authors appear in the existing author-card style.
 - [ ] The article detail width remains `max-w-6xl` with a `320px` sidebar.
 - [ ] Existing background, navbar, transition and card language are reused.
 - [ ] Mobile metadata is available before the long article body.
