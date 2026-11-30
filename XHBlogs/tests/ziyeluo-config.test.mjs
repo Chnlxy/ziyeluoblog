@@ -1239,6 +1239,12 @@ test("offers a dedicated programming article layout", () => {
   assert.match(articleContent, /article-content/);
   assert.match(component, /w-\[320px\]/);
   assert.match(component, /max-w-6xl/);
+  assert.match(component, /lg:sticky/);
+  assert.match(component, /lg:top-28/);
+  assert.ok(
+    component.indexOf("Continue Reading") <
+      component.indexOf("题目档案"),
+  );
 });
 
 test("ships the programming article example with local assets", () => {

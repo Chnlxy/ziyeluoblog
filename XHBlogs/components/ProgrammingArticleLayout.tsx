@@ -113,6 +113,30 @@ export default function ProgrammingArticleLayout({
           </article>
 
           <aside className="flex w-full flex-col gap-6 lg:w-[320px] lg:flex-shrink-0">
+            {recentPosts.length > 0 && (
+              <section className="glass-card z-20 max-h-40 overflow-y-auto p-5 lg:sticky lg:top-28">
+                <h2 className="border-l-4 border-indigo-500 pl-2 text-sm font-black uppercase tracking-widest text-white">
+                  Continue Reading
+                </h2>
+                <div className="mt-4 space-y-4">
+                  {recentPosts.map((recentPost) => (
+                    <Link
+                      key={recentPost.slug}
+                      href={`/posts/${recentPost.slug}`}
+                      className="group block"
+                    >
+                      <h3 className="line-clamp-1 text-sm font-bold text-slate-200 transition group-hover:text-indigo-300">
+                        {recentPost.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[10px] font-bold text-slate-500">
+                        {recentPost.date}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
             <section className="rounded-3xl border border-white/40 bg-white/60 p-6 text-center shadow-xl backdrop-blur-xl transition-colors duration-700 dark:border-white/10 dark:bg-slate-800/50">
               <div className="relative mx-auto mb-4 h-20 w-20">
                 <img
@@ -176,30 +200,6 @@ export default function ProgrammingArticleLayout({
             </section>
 
             {post.toc.length > 0 && <ClientTOC toc={post.toc} />}
-
-            {recentPosts.length > 0 && (
-              <section className="glass-card p-6">
-                <h2 className="border-l-4 border-indigo-500 pl-2 text-sm font-black uppercase tracking-widest text-white">
-                  Continue Reading
-                </h2>
-                <div className="mt-4 space-y-4">
-                  {recentPosts.map((recentPost) => (
-                    <Link
-                      key={recentPost.slug}
-                      href={`/posts/${recentPost.slug}`}
-                      className="group block"
-                    >
-                      <h3 className="line-clamp-1 text-sm font-bold text-slate-200 transition group-hover:text-indigo-300">
-                        {recentPost.title}
-                      </h3>
-                      <p className="mt-1 font-mono text-[10px] font-bold text-slate-500">
-                        {recentPost.date}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
           </aside>
         </main>
       </PageTransition>
