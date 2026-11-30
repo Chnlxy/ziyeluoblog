@@ -76,6 +76,7 @@ test("ships the first-version placeholder content", () => {
     .sort();
 
   assert.deepEqual(posts, [
+    "25zjgsu-e-programming.md",
     "a-quiet-place.md",
     "reading-and-writing.md",
     "the-beginning.md",
@@ -1235,4 +1236,44 @@ test("offers a dedicated programming article layout", () => {
   assert.match(articleContent, /article-content/);
   assert.match(component, /w-\[320px\]/);
   assert.match(component, /max-w-6xl/);
+});
+
+test("ships the programming article example with local assets", () => {
+  const postPath = path.join(
+    root,
+    "posts",
+    "25zjgsu-e-programming.md",
+  );
+
+  assert.ok(fs.existsSync(postPath));
+  const post = fs.readFileSync(postPath, "utf8");
+  assert.match(post, /layout:\s*"programming"/);
+  assert.match(post, /difficulty:\s*"中等"/);
+  assert.match(post, /timeComplexity:\s*"O\(nm\)"/);
+  assert.match(post, /spaceComplexity:\s*"O\(m\)"/);
+  assert.match(post, /\/images\/posts\/25zjgsu-e\/problem\.png/);
+  assert.ok(
+    fs.existsSync(
+      path.join(
+        root,
+        "public",
+        "images",
+        "posts",
+        "25zjgsu-e",
+        "problem.png",
+      ),
+    ),
+  );
+  assert.ok(
+    fs.existsSync(
+      path.join(
+        root,
+        "public",
+        "images",
+        "posts",
+        "25zjgsu-e",
+        "largest-rectangle.gif",
+      ),
+    ),
+  );
 });
