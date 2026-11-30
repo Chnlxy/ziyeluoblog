@@ -12,6 +12,7 @@ export default function FloatingMusicPlayer() {
   const {
     currentTrack,
     isPlaying,
+    isExpanded,
     hasStarted,
     audioError,
     openExpanded,
@@ -27,7 +28,7 @@ export default function FloatingMusicPlayer() {
     setCoverFailed(false);
   }, [currentTrack?.coverUrl]);
 
-  if (!currentTrack || !hasStarted || pathname === "/") {
+  if (!currentTrack || !hasStarted || isExpanded || pathname === "/") {
     return null;
   }
 

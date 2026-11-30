@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test lib/renderMarkdown.test.mjs tests/*.test.mjs",
+    "test:player": "node scripts/verify-persistent-player.mjs",
     "admin:hash": "node scripts/hash-admin-password.mjs"
   },
   "dependencies": {

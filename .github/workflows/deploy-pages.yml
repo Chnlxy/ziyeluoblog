@@ -45,6 +45,12 @@ jobs:
       - name: Build static site
         run: pnpm build
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+
+      - name: Test persistent music player
+        run: pnpm test:player
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
