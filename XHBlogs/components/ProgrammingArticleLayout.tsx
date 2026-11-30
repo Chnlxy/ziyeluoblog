@@ -199,7 +199,12 @@ export default function ProgrammingArticleLayout({
               </dl>
             </section>
 
-            {post.toc.length > 0 && <ClientTOC toc={post.toc} />}
+            {post.toc.length > 0 && (
+              <ClientTOC
+                toc={post.toc}
+                className="lg:sticky lg:top-[19rem] lg:max-h-[calc(100vh-21rem)]"
+              />
+            )}
           </aside>
         </main>
       </PageTransition>

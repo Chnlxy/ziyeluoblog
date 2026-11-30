@@ -1225,6 +1225,10 @@ test("offers a dedicated programming article layout", () => {
     path.join(root, "components", "ArticleContent.tsx"),
     "utf8",
   );
+  const clientToc = fs.readFileSync(
+    path.join(root, "components", "ClientTOC.tsx"),
+    "utf8",
+  );
   assert.match(page, /resolvePostLayout/);
   assert.match(page, /ProgrammingArticleLayout/);
   assert.match(page, /layout === "programming"/);
@@ -1241,6 +1245,8 @@ test("offers a dedicated programming article layout", () => {
   assert.match(component, /max-w-6xl/);
   assert.match(component, /lg:sticky/);
   assert.match(component, /lg:top-28/);
+  assert.match(component, /lg:top-\[19rem\]/);
+  assert.match(clientToc, /className\?:\s*string/);
   assert.ok(
     component.indexOf("Continue Reading") <
       component.indexOf("题目档案"),
