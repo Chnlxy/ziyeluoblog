@@ -78,6 +78,7 @@ test("ships the first-version placeholder content", () => {
   assert.deepEqual(posts, [
     "25zjgsu-e-programming.md",
     "a-quiet-place.md",
+    "radar-installation.md",
     "reading-and-writing.md",
     "the-beginning.md",
     "welcome-to-fantasy.md",
@@ -1288,6 +1289,32 @@ test("ships the programming article example with local assets", () => {
         "posts",
         "25zjgsu-e",
         "largest-rectangle.gif",
+      ),
+    ),
+  );
+});
+
+test("ships the radar installation programming article", () => {
+  const postPath = path.join(root, "posts", "radar-installation.md");
+  assert.ok(fs.existsSync(postPath));
+  const post = fs.readFileSync(postPath, "utf8");
+  assert.match(post, /layout:\s*"programming"/);
+  assert.match(post, /author:\s*"ziyeluo"/);
+  assert.match(post, /timeComplexity:\s*"O\(n log n\)"/);
+  assert.match(post, /spaceComplexity:\s*"O\(n\)"/);
+  assert.match(
+    post,
+    /\/images\/posts\/radar-installation\/problem\.jpg/,
+  );
+  assert.ok(
+    fs.existsSync(
+      path.join(
+        root,
+        "public",
+        "images",
+        "posts",
+        "radar-installation",
+        "problem.jpg",
       ),
     ),
   );
