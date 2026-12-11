@@ -32,7 +32,7 @@
 - Produces: default `offsetY = 0`
 - Preserves: explicit `offsetY` prop and existing fade duration
 
-- [ ] **Step 1: Write the failing default-transition test**
+- [x] **Step 1: Write the failing default-transition test**
 
 Add to the existing PageTransition test:
 
@@ -40,7 +40,7 @@ Add to the existing PageTransition test:
 assert.match(transition, /offsetY\s*=\s*0/);
 ```
 
-- [ ] **Step 2: Run the focused test and verify failure**
+- [x] **Step 2: Run the focused test and verify failure**
 
 ```powershell
 node --test tests/ziyeluo-config.test.mjs
@@ -48,19 +48,19 @@ node --test tests/ziyeluo-config.test.mjs
 
 Expected failure: the default is still `20`.
 
-- [ ] **Step 3: Change the default**
+- [x] **Step 3: Change the default**
 
 ```tsx
 offsetY = 0,
 ```
 
-- [ ] **Step 4: Verify GREEN**
+- [x] **Step 4: Verify GREEN**
 
 ```powershell
 node --test tests/ziyeluo-config.test.mjs
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```powershell
 git add XHBlogs/components/PageTransition.tsx XHBlogs/tests/ziyeluo-config.test.mjs
@@ -79,7 +79,7 @@ git commit -m "fix: remove page transition jump"
 - Produces: Continue Reading as the first sticky desktop sidebar card.
 - Preserves: author card, problem metadata and TOC below.
 
-- [ ] **Step 1: Write the failing sidebar test**
+- [x] **Step 1: Write the failing sidebar test**
 
 Add:
 
@@ -94,7 +94,7 @@ assert.ok(
 );
 ```
 
-- [ ] **Step 2: Run the focused test and verify failure**
+- [x] **Step 2: Run the focused test and verify failure**
 
 ```powershell
 node --test tests/ziyeluo-config.test.mjs
@@ -102,7 +102,7 @@ node --test tests/ziyeluo-config.test.mjs
 
 Expected failure: Continue Reading is currently after the problem card and TOC.
 
-- [ ] **Step 3: Reorder and pin the card**
+- [x] **Step 3: Reorder and pin the card**
 
 Move the Continue Reading `<section>` to the first position inside the
 programming article `<aside>`. Give it:
@@ -118,14 +118,14 @@ must only be sticky on large screens:
 className="glass-card z-20 max-h-40 overflow-y-auto p-5 lg:sticky lg:top-28"
 ```
 
-- [ ] **Step 4: Run focused tests and TypeScript**
+- [x] **Step 4: Run focused tests and TypeScript**
 
 ```powershell
 node --test tests/ziyeluo-config.test.mjs
 $env:CI='true'; pnpm exec tsc --noEmit
 ```
 
-- [ ] **Step 5: Browser verification**
+- [x] **Step 5: Browser verification**
 
 At desktop width:
 
@@ -138,7 +138,7 @@ At mobile width:
 - verify Continue Reading scrolls normally with the document
 - verify no fixed/sticky overlay covers content
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```powershell
 git add XHBlogs/components/ProgrammingArticleLayout.tsx XHBlogs/tests/ziyeluo-config.test.mjs
